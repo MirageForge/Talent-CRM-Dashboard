@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Panel de Atracción de Talento</title>
+    <link rel="stylesheet" href="styles.css" />
+    <!-- SheetJS (XLSX) para exportar a Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+
+<body>
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <span class="sidebar-logo">📋</span>
+            <span class="sidebar-title">Talent CRM</span>
+        </div>
+        <nav class="sidebar-nav">
+            <button class="nav-btn" data-view="requisiciones">📝 Requisiciones</button>
+            <button class="nav-btn active" data-view="dashboard">🏠 Dashboard</button>
+            <button class="nav-btn" data-view="candidatos">👥 Candidatos</button>
+            <button class="nav-btn" data-view="nuevo">➕ Nuevo Candidato</button>
+            <button class="nav-btn" data-view="reportes">📊 Reportes</button>
+            <button id="navBtnAjustes" class="nav-btn" data-view="ajustes" style="display:none">⚙️ Privilegios</button>
+        </nav>
+        <div style="margin-top:auto; padding: 20px 16px;">
+            <button id="themeToggle" class="nav-btn"
+                style="width:100%; border:1px solid rgba(255,255,255,0.2); border-radius:6px; display:flex; justify-content:center;">🌓
+                Modo Oscuro</button>
+        </div>
+    </aside>
+
+    <!-- ===== MAIN ===== -->
+    <main class="main" id="main">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <button class="menu-btn" id="menuBtn">☰</button>
+            <h1 class="topbar-title" id="topbarTitle">Dashboard</h1>
+            <div class="topbar-right">
+                <span id="clockDisplay" class="clock"></span>
+            </div>
+        </header>
+
+        <!-- ===== VIEW: REQUISICIONES ===== -->
+        <section class="view" id="view-requisiciones">
+            <div class="card">
+                <div class="card-header">Requisición de Personal</div>
+                <div style="display:flex; gap:10px; margin-bottom: 20px; border-bottom: 1px solid var(--gray-200); padding-bottom: 10px; overflow-x:auto;">
+                    <button class="req-tab-btn active" data-tab="req-activas">Vacantes Activas</button>
+                    <button class="req-tab-btn" data-tab="req-pendientes">Solicitudes Pendientes</button>
+                    <button class="req-tab-btn" data-tab="req-contrataciones">Contrataciones</button>
+                    <button class="req-tab-btn" data-tab="req-otras">Historial / Otras</button>
+                </div>
+
+                <!-- Tab 1 -->
+                <div class="req-tab" id="req-activas">
+                    <div class="table-wrap">
+                        <table style="width:100%">
+                            <thead>
+                                <tr><th>Solicitante</th><th>Puesto</th><th>Fecha de Creación</th><th>Fecha a Cubrir</th></tr>
+                            </thead>
+                            <tbody><tr><td colspan="4" style="text-align:center">Póximamente desde Servidor SQL...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 2 -->
+                <div class="req-tab" id="req-pendientes" style="display:none;">
+                    <div class="table-wrap">
+                        <table style="width:100%">
+                            <thead>
+                                <tr><th>Solicitante</th><th>Puesto</th><th>Fecha de Creación</th><th>Fecha a Cubrir</th></tr>
+                            </thead>
+                            <tbody><tr><td colspan="4" style="text-align:center">Póximamente desde Servidor SQL...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 3 -->
+                <div class="req-tab" id="req-contrataciones" style="display:none;">
+                    <div class="table-wrap">
+                        <table style="width:100%">
+                            <thead>
+                                <tr><th>Solicitante</th><th>Puesto</th><th>Fecha de Creación</th><th>Nuevo Colaborador</th><th>Fecha de Contratación</th></tr>
+                            </thead>
+                            <tbody><tr><td colspan="5" style="text-align:center">Póximamente desde Servidor SQL...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 4 -->
+                <div class="req-tab" id="req-otras" style="display:none;">
+                    <div class="table-wrap">
+                        <table style="width:100%">
+                            <thead>
+                                <tr><th>Solicitante</th><th>Puesto</th><th>Fecha de Creación</th></tr>
+                            </thead>
+                            <tbody><tr><td colspan="3" style="text-align:center">Póximamente desde Servidor SQL...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== VIEW: DASHBOARD ===== -->
+        <section class="view active" id="view-dashboard">
+            <div class="kpi-grid" id="kpiGrid"></div>
+            <div class="dash-row">
+                <div class="card flex-2">
+                    <div class="card-header">Actividad Reciente</div>
+                    <div id="actividadReciente" class="activity-list"></div>
+                </div>
+                <div class="card flex-1">
+                    <div class="card-header">Estatus General</div>
+                    <div id="estatusDonut" class="donut-wrap"></div>
+                </div>
+            </div>
+            <div class="card" style="margin-top:16px">
+                <div class="card-header">Tiempos Promedio por Etapa (días)</div>
+                <div id="barChartContainer" class="bar-chart-container"></div>
+            </div>
+        </section>
+
+        <!-- ===== VIEW: CANDIDATOS ===== -->
+        <section class="view" id="view-candidatos">
+            <div class="toolbar">
+                <input type="text" id="searchInput" class="search-input" placeholder="🔍 Buscar candidato..." />
+                <select id="filterStatus" class="filter-select">
+                    <option value="">Todos los estatus</option>
+                    <option value="primer_contacto">Primer Contacto</option>
+                    <option value="en_entrevistas">En Entrevistas</option>
+                    <option value="visto_bueno">Visto Bueno</option>
+                    <option value="en_tramites">En Trámites</option>
+                    <option value="completado">Completado</option>
+                    <option value="baja">Baja</option>
+                </select>
+                <button class="btn-primary" onclick="exportarExcel()"
+                    style="margin-left: auto; display: flex; align-items: center; gap: 8px;">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path
+                            d="M5.884 6.68a.5.5 0 1 0-.768.64L7.349 10l-2.233 2.68a.5.5 0 0 0 .768.64L8 10.781l2.116 2.54a.5.5 0 0 0 .768-.641L8.651 10l2.233-2.68a.5.5 0 0 0-.768-.64L8 9.219l-2.116-2.54z" />
+                        <path
+                            d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2zM9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5v2z" />
+                    </svg>
+                    Exportar a Excel
+                </button>
+            </div>
+            <div id="candidatosTable" class="table-wrap"></div>
+        </section>
+
+        <!-- ===== VIEW: NUEVO CANDIDATO ===== -->
+        <section class="view" id="view-nuevo">
+            <div class="form-card">
+                <h2 class="form-title">Registrar Candidato</h2>
+
+                <!-- SECCIÓN 1: DATOS GENERALES -->
+                <div class="form-section">
+                    <div class="form-section-title">1. Datos Generales</div>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label>Nombre Completo *</label>
+                            <input type="text" id="f_nombre" placeholder="Ej. Juan Pérez García" />
+                        </div>
+                        <div class="field">
+                            <label>Puesto / Posición *</label>
+                            <input type="text" id="f_puesto" placeholder="Ej. Analista de Sistemas" />
+                        </div>
+                        <div class="field">
+                            <label>Área / Departamento</label>
+                            <input type="text" id="f_area" placeholder="Ej. Tecnología" />
+                        </div>
+                        <div class="field">
+                            <label>Contacto (teléfono o correo)</label>
+                            <input type="text" id="f_contacto" placeholder="Ej. juan@email.com" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECCIÓN 2: PRIMER CONTACTO -->
+                <div class="form-section">
+                    <div class="form-section-title">2. Primer Contacto con el Candidato</div>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label>Fecha del Primer Contacto *</label>
+                            <input type="date" id="f_primerContacto" />
+                        </div>
+                        <div class="field">
+                            <label>Canal de Contacto</label>
+                            <select id="f_canal">
+                                <option value="">Seleccionar...</option>
+                                <option>LinkedIn</option>
+                                <option>Referido</option>
+                                <option>Portal de Empleo</option>
+                                <option>Bolsa de Trabajo Interna</option>
+                                <option>Correo Electrónico</option>
+                                <option>Llamada Telefónica</option>
+                                <option>Otro</option>
+                            </select>
+                        </div>
+                        <div class="field full-width">
+                            <label>Notas del Primer Contacto</label>
+                            <textarea id="f_notasContacto" rows="2"
+                                placeholder="Observaciones del primer acercamiento..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECCIÓN 3: ENTREVISTAS -->
+                <div class="form-section">
+                    <div class="form-section-title">3. Entrevistas Realizadas</div>
+                    <div id="entrevistasList"></div>
+                    <button id="btnAgregarEntrevista" class="btn-secondary" onclick="agregarEntrevista()">+ Agregar
+                        Entrevista</button>
+                </div>
+
+                <!-- SECCIÓN 4: VISTO BUENO -->
+                <div class="form-section">
+                    <div class="form-section-title">4. Visto Bueno</div>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label>Fecha de Visto Bueno</label>
+                            <input type="date" id="f_vistoBueno" />
+                        </div>
+                        <div class="field">
+                            <label>Autorizado por</label>
+                            <input type="text" id="f_autorizadoPor" placeholder="Nombre del autorizador" />
+                        </div>
+                        <div class="field full-width">
+                            <label>Observaciones</label>
+                            <textarea id="f_notasVisto" rows="2" placeholder="Notas del visto bueno..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECCIÓN 5: TRÁMITES -->
+                <div class="form-section">
+                    <div class="form-section-title">5. Registro de Trámites</div>
+                    <div class="tramites-grid">
+
+                        <div class="tramite-item">
+                            <div class="tramite-num">01</div>
+                            <div class="tramite-body">
+                                <div class="tramite-name">Firma de Contrato</div>
+                                <div style="display:flex; gap: 8px;">
+                                    <input type="date" id="t_firmaContrato" />
+                                    <input type="text" id="t_firmaContrato_obs" placeholder="Observaciones..."
+                                        style="flex:1" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tramite-arrow">↓</div>
+
+                        <div class="tramite-item">
+                            <div class="tramite-num">02</div>
+                            <div class="tramite-body">
+                                <div class="tramite-name">Alta en Seguridad Social (Solicitud)</div>
+                                <div style="display:flex; gap: 8px;">
+                                    <input type="date" id="t_solicitudIMSS" />
+                                    <input type="text" id="t_solicitudIMSS_obs" placeholder="Observaciones..."
+                                        style="flex:1" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tramite-arrow">↓</div>
+
+                        <div class="tramite-item">
+                            <div class="tramite-num">03</div>
+                            <div class="tramite-body">
+                                <div class="tramite-name">Alta en Seguridad Social (Recepción)</div>
+                                <div style="display:flex; gap: 8px;">
+                                    <input type="date" id="t_recepcionIMSS" />
+                                    <input type="text" id="t_recepcionIMSS_obs" placeholder="Observaciones..."
+                                        style="flex:1" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tramite-arrow">↓</div>
+
+                        <div class="tramite-item">
+                            <div class="tramite-num">04</div>
+                            <div class="tramite-body">
+                                <div class="tramite-name">Fecha Oficial Alta SS</div>
+                                <div style="display:flex; gap: 8px;">
+                                    <input type="date" id="t_altaIMSS" />
+                                    <input type="text" id="t_altaIMSS_obs" placeholder="Observaciones..."
+                                        style="flex:1" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tramite-arrow">↓</div>
+
+                        <div class="tramite-item">
+                            <div class="tramite-num">05</div>
+                            <div class="tramite-body">
+                                <div class="tramite-name">Entrega Documentación de Ingreso</div>
+                                <div style="display:flex; gap: 8px;">
+                                    <input type="date" id="t_entregaDocsTIA" />
+                                    <input type="text" id="t_entregaDocsTIA_obs" placeholder="Observaciones..."
+                                        style="flex:1" />
+                                </div>
+                                <div class="tramite-check">
+                                    <label><input type="checkbox" id="t_naDocsTIA"
+                                            onchange="toggleNA(this,'t_entregaDocsTIA')"> N/A</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tramite-arrow">↓</div>
+
+                        <div class="tramite-item">
+                            <div class="tramite-num">06</div>
+                            <div class="tramite-body">
+                                <div class="tramite-name">Firma de Políticas Internas</div>
+                                <div style="display:flex; gap: 8px;">
+                                    <input type="date" id="t_entregaTIA" />
+                                    <input type="text" id="t_entregaTIA_obs" placeholder="Observaciones..."
+                                        style="flex:1" />
+                                </div>
+                                <div class="tramite-check">
+                                    <label><input type="checkbox" id="t_naTIA" onchange="toggleNA(this,'t_entregaTIA')">
+                                        N/A</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tramite-arrow">↓</div>
+
+                        <div class="tramite-item">
+                            <div class="tramite-num">07</div>
+                            <div class="tramite-body">
+                                <div class="tramite-name">Alta en ERP Corporativo</div>
+                                <div style="display:flex; gap: 8px;">
+                                    <input type="date" id="t_altaALMA" />
+                                    <input type="text" id="t_altaALMA_obs" placeholder="Observaciones..."
+                                        style="flex:1" />
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- ESTATUS -->
+                <div class="form-section">
+                    <div class="form-section-title">6. Estatus del Candidato</div>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label>Estatus Actual</label>
+                            <select id="f_estatus">
+                                <option value="primer_contacto">Primer Contacto</option>
+                                <option value="en_entrevistas">En Entrevistas</option>
+                                <option value="visto_bueno">Visto Bueno</option>
+                                <option value="en_tramites">En Trámites</option>
+                                <option value="completado">Completado</option>
+                                <option value="baja">Baja</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button class="btn-cancel" onclick="cancelarFormulario()">Cancelar</button>
+                    <button class="btn-primary" onclick="guardarCandidato()">💾 Guardar Candidato</button>
+                </div>
+
+                <div id="formMsg" class="form-msg"></div>
+            </div>
+        </section>
+
+        <!-- ===== VIEW: REPORTES ===== -->
+        <section class="view" id="view-reportes">
+            <div class="reportes-grid">
+                <div class="card">
+                    <div class="card-header">Tiempos Promedio por Etapa</div>
+                    <div id="r_tiemposEtapa"></div>
+                </div>
+                <div class="card">
+                    <div class="card-header">Distribución de Estatus</div>
+                    <div id="r_estatus"></div>
+                </div>
+                <div class="card">
+                    <div class="card-header">Candidatos por Mes</div>
+                    <div id="r_porMes"></div>
+                </div>
+                <div class="card">
+                    <div class="card-header">Canal de Captación</div>
+                    <div id="r_canal"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== VIEW: AJUSTES ===== -->
+        <section class="view" id="view-ajustes">
+            <div class="card">
+                <div class="card-header">Panel de Privilegios Corporativos</div>
+                <p style="font-size:0.85rem; color:var(--gray-600); margin-bottom:15px;">Este panel te permite agregar
+                    Empleados y seleccionar qué módulos del sistema pueden alterar. Para quitarle un permiso destilda la
+                    casilla correspondiente.</p>
+                <div class="table-wrap">
+                    <table style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>Correo Empleado</th>
+                                <th>Sec 1-2 (Datos)</th>
+                                <th>Sec 3 (Entrev)</th>
+                                <th>Sec 4 (VB)</th>
+                                <th>Sec 5 (Trámites)</th>
+                                <th>Sec 6 (Estatus)</th>
+                                <th>Expulsar</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminPanelBody"></tbody>
+                    </table>
+                </div>
+                <div style="margin-top: 15px; display:flex; gap: 10px;">
+                    <button class="btn-secondary" onclick="adminAddRow()">+ Agregar Regla</button>
+                    <button class="btn-primary" onclick="guardarAjustesAdmin()">💾 Guardar Privilegios</button>
+                </div>
+                <div id="adminMsg" class="form-msg"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===== MODAL: VER/EDITAR CANDIDATO ===== -->
+    <div id="modal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span id="modalTitle">Detalle del Candidato</span>
+                <button class="modal-close" onclick="cerrarModal()">✕</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- ===== MODAL: NUEVO ESTATUS ===== -->
+    <div id="modalEstatus" class="modal-overlay hidden">
+        <div class="modal-box" style="max-width: 400px;">
+            <div class="modal-header">
+                <span>➕ Agregar Nuevo Estatus</span>
+                <button class="modal-close" onclick="cerrarModalEstatus()">✕</button>
+            </div>
+            <div class="modal-body" style="padding: 20px;">
+                <div class="field" style="margin-bottom:15px;">
+                    <label>Nombre del Estatus (Global)</label>
+                    <input type="text" id="inpMenuEstatusTxt" placeholder="Ej. Prueba Médica" />
+                </div>
+                <div class="field">
+                    <label>Color representativo:</label>
+                    <select id="inpMenuEstatusColor">
+                        <option value="pill-blue" style="background:#dbeafe; color:#1e40af">Azul</option>
+                        <option value="pill-green" style="background:#dcfce7; color:#166534">Verde</option>
+                        <option value="pill-orange" style="background:#fed7aa; color:#9a3412">Naranja</option>
+                        <option value="pill-red" style="background:#fee2e2; color:#991b1b">Rojo</option>
+                        <option value="pill-yellow" style="background:#fef9c3; color:#854d0e">Amarillo</option>
+                        <option value="pill-gray" style="background:#f1f5f9; color:#475569">Gris</option>
+                    </select>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+                    <button class="btn-cancel" onclick="cerrarModalEstatus()">Cancelar</button>
+                    <button class="btn-primary" onclick="guardarNuevoEstatus()">💾 Guardar Global</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
